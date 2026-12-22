@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cricket-trump-cards
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7

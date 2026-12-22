@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cricket Trump Cards · ICC Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="stadium-bg" aria-hidden="true">
+    <div class="floodlight fl-left"></div>
+    <div class="floodlight fl-right"></div>
+    <div class="pitch-lines"></div>
+  </div>
+
+  <!-- Top App Header -->
+  <header class="topbar">
+    <button id="brandBtn" class="brand" title="Cricket Trump Cards">
+      <span class="brand-icon">🏏</span>
+      <span class="brand-text">
+        <span class="brand-title">CRICKET TRUMP</span>
+        <span class="brand-sub">ICC RANKINGS EDITION</span>
+      </span>
+    </button>
+    <div class="topbar-actions">
+      <button id="openAlbumBtn" class="icon-pill" title="Browse all cards">
+        <span>🃏</span>
+        <span class="pill-label">Deck</span>
+      </button>
+      <button id="soundToggleBtn" class="icon-pill" title="Toggle sound">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <button id="leaveRoomBtn" class="icon-pill danger hidden" title="Leave room">
+        <span>↩</span>
+        <span class="pill-label">Leave</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell">
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen">
+      <div class="hero">
+        <div class="hero-badge">ICC MEN'S RANKINGS · <span id="heroUpdated">DEC 2026</span></div>
+        <h1 class="hero-title">PLAY <span>CRICKET</span><br />TRUMP CARDS</h1>
+        <p class="hero-sub">Battle friends on the same Wi-Fi with real ODI, T20I &amp; Test stars — ICC Rank, Runs, Average, Wickets &amp; Economy.</p>
+      </div>
+
+      <div class="home-panel glass-panel">
+        <div class="field-group">
+          <label for="playerNameInput">Your Name</label>
+          <input id="playerNameInput" type="text" maxlength="20" placeholder="Enter your name (e.g. Bharath)" autocomplete="off" />
+        </div>
+
+        <div class="home-grid">
+          <!-- Create Room -->
+          <div class="action-card create-card">
+            <div class="card-heading">
+              <span class="heading-tag gold">HOST</span>
+              <h2>Create a Room</h2>
+            </div>
+
+            <div class="mini-label">Format Deck</div>
+            <div id="createFormatTabs" class="segmented">
+              <button type="button" data-format="ODI" class="seg-btn active">ODI</button>
+              <button type="button" data-format="T20I" class="seg-btn">T20I</button>
+              <button type="button" data-format="TEST" class="seg-btn">Test</button>
+            </div>
+
+            <div class="mini-label">Deck Size</div>
+            <div id="createDeckTabs" class="segmented">
+              <button type="button" data-size="12" class="seg-btn">12</button>
+              <button type="button" data-size="24" class="seg-btn active">24</button>
+              <button type="button" data-size="50" class="seg-btn">50</button>
+              <button type="button" data-size="100" class="seg-btn">100</button>
+            </div>
+
+            <button id="createRoomBtn" class="btn btn-primary btn-block">
+              Create Game Room
+            </button>
+          </div>
+
+          <!-- Join Room -->
+          <div class="action-card join-card">
+            <div class="card-heading">
+              <span class="heading-tag sky">PLAY</span>
+              <h2>Join a Friend</h2>
+            </div>
+
+            <p class="join-hint">Ask the host for their 4-letter room code shown on their screen.</p>
+
+            <div class="field-group">
+              <label for="roomCodeInput">Room Code</label>
+              <input id="roomCodeInput" type="text" maxlength="5" placeholder="e.g. CRIC" autocomplete="off" class="code-input" />
+            </div>
+
+            <button id="joinRoomBtn" class="btn btn-secondary btn-block">
+              Join Room
+            </button>
+          </div>
+        </div>
+
+        <div id="homeWifiTip" class="wifi-tip hidden">
+          <span class="wifi-dot"></span>
+          <span id="homeShareLabel">Share this link with friends:</span> <strong id="homeWifiUrl"></strong>
+        </div>
+
+        <div class="rules-strip">
+          <div class="rule-chip"><strong>ICC Rank</strong> ↓ Lower wins</div>
+          <div class="rule-chip"><strong>Runs</strong> ↑ Higher wins</div>
+          <div class="rule-chip"><strong>Average</strong> ↑ Higher wins</div>
+          <div class="rule-chip"><strong>Wickets</strong> ↑ Higher wins</div>
+          <div class="rule-chip"><strong>Economy</strong> ↓ Lower wins*</div>
+        </div>
+        <p class="rules-footnote">*Non-bowlers (<code>—</code>) lose Economy against players with a real bowling economy. Ties send cards into the Clash Pot!</p>
+      </div>
+    </section>
+
+    <!-- LOBBY SCREEN -->
+    <section id="lobbyScreen" class="screen hidden">
+      <div class="lobby-card glass-panel">
+        <div class="lobby-header">
+          <div>
+            <div class="lobby-eyebrow">WAITING FOR PLAYERS</div>
+            <div class="room-code-row">
+              <span class="room-code-label">ROOM</span>
+              <span id="lobbyRoomCode" class="room-code-big">----</span>
+              <button id="copyCodeBtn" class="copy-btn" title="Copy room code">Copy</button>
+            </div>
+          </div>
+          <div id="lobbyFormatBadge" class="format-pill big">ODI</div>
+        </div>
+
+        <div class="wifi-share-box">
+          <div class="wifi-share-text">
+            <span id="lobbyShareLabel" class="wifi-share-label">Share this link with friends:</span>
+            <code id="lobbyJoinUrl">http://localhost:8000</code>
+          </div>
+          <button id="copyLinkBtn" class="copy-btn">Copy Link</button>
+        </div>
+
+        <div class="lobby-body">
+          <div class="lobby-players">
+            <div class="section-row">
+              <h3>Players (<span id="lobbyPlayerCount">1</span>/6)</h3>
+              <button id="addBotBtn" class="btn-chip hidden">+ Add Bot</button>
+            </div>
+            <div id="lobbyPlayerList" class="player-list"></div>
+          </div>
+
+          <div class="lobby-settings">
+            <h3>Match Settings</h3>
+            <div class="mini-label">ICC Format</div>
+            <div id="lobbyFormatTabs" class="segmented">
+              <button type="button" data-format="ODI" class="seg-btn">ODI</button>
+              <button type="button" data-format="T20I" class="seg-btn">T20I</button>
+              <button type="button" data-format="TEST" class="seg-btn">Test</button>
+            </div>
+
+            <div class="mini-label">Cards in Deck</div>
+            <div id="lobbyDeckTabs" class="segmented">
+              <button type="button" data-size="12" class="seg-btn">12</button>
+              <button type="button" data-size="24" class="seg-btn">24</button>
+              <button type="button" data-size="50" class="seg-btn">50</button>
+              <button type="button" data-size="100" class="seg-btn">100</button>
+            </div>
+
+            <div id="lobbyDealPreview" class="deal-preview">Deal preview</div>
+
+            <button id="startGameBtn" class="btn btn-primary btn-block">
+              Start Match
+            </button>
+            <p id="lobbyWaitText" class="wait-hint hidden">Waiting for host to start the match…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-hud">
+        <div class="hud-meta">
+          <span id="hudRoomCode" class="hud-chip">ROOM ----</span>
+          <span id="hudFormat" class="hud-chip gold">ODI</span>
+          <span id="hudRound" class="hud-chip">RD 1</span>
+          <span id="hudPot" class="hud-chip pot hidden">POT 0</span>
+        </div>
+        <div id="scoreboardStrip" class="scoreboard-strip"></div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner">
+        <span id="turnDot" class="turn-dot"></span>
+        <span id="turnText">Loading match…</span>
+      </div>
+
+      <div class="table-stage">
+        <div id="myCardDock" class="card-dock">
+          <!-- Stacked deck visual + active Trump Card rendered by JS -->
+        </div>
+
+        <div id="spectatorPanel" class="spectator-panel glass-panel hidden">
+          <div class="spec-icon">👀</div>
+          <h3>Out of Cards — Spectating</h3>
+          <p>Stay tuned for the final showdown! You can jump right into the rematch when it ends.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVEAL SHOWDOWN OVERLAY -->
+    <div id="revealOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="reveal-modal">
+        <div class="reveal-header">
+          <div id="revealStatBadge" class="reveal-stat-badge">RUNS · HIGHER WINS</div>
+          <h2 id="revealHeadline" class="reveal-headline">WINNER!</h2>
+          <p id="revealSubline" class="reveal-subline"></p>
+        </div>
+        <div id="revealGrid" class="reveal-grid"></div>
+        <div class="reveal-footer">
+          <button id="nextRoundBtn" class="btn btn-primary btn-wide">Next Round →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="victoryOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="victory-modal glass-panel">
+        <div class="trophy-glow">🏆</div>
+        <div class="hero-badge">CHAMPION</div>
+        <h2 id="victoryTitle" class="victory-title">Winner!</h2>
+        <p id="victorySub" class="victory-sub">Swept the entire ICC deck!</p>
+
+        <div id="standingsList" class="standings-list"></div>
+
+        <div id="victoryHostControls" class="victory-controls hidden">
+          <div class="mini-label centered">Switch Format for Rematch</div>
+          <div id="rematchFormatTabs" class="segmented">
+            <button type="button" data-format="ODI" class="seg-btn">ODI</button>
+            <button type="button" data-format="T20I" class="seg-btn">T20I</button>
+            <button type="button" data-format="TEST" class="seg-btn">Test</button>
+          </div>
+          <button id="rematchBtn" class="btn btn-primary btn-block">Play Again (Lobby)</button>
+        </div>
+        <p id="victoryWaitHint" class="wait-hint hidden">Waiting for host to start a rematch…</p>
+        <button id="victoryHomeBtn" class="btn btn-ghost btn-block">Back to Home</button>
+      </div>
+    </div>
+
+    <!-- DECK ALBUM OVERLAY -->
+    <div id="albumOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="album-modal glass-panel">
+        <div class="album-header">
+          <div>
+            <h2>ICC Player Deck</h2>
+            <p id="albumMetaText" class="album-sub">Real ICC rankings &amp; career format stats</p>
+          </div>
+          <button id="closeAlbumBtn" class="icon-pill" aria-label="Close album">✕</button>
+        </div>
+        <div class="album-controls">
+          <div id="albumFormatTabs" class="segmented">
+            <button type="button" data-format="ODI" class="seg-btn active">ODI</button>
+            <button type="button" data-format="T20I" class="seg-btn">T20I</button>
+            <button type="button" data-format="TEST" class="seg-btn">Test</button>
+          </div>
+          <div id="albumRoleTabs" class="segmented compact">
+            <button type="button" data-role="ALL" class="seg-btn active">All</button>
+            <button type="button" data-role="BAT" class="seg-btn">Bat</button>
+            <button type="button" data-role="BOWL" class="seg-btn">Bowl</button>
+            <button type="button" data-role="AR" class="seg-btn">AR</button>
+          </div>
+          <input id="albumSearchInput" type="text" class="album-search" placeholder="Search player or country…" autocomplete="off" />
+        </div>
+        <div id="albumGrid" class="album-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
