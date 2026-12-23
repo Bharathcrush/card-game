@@ -3,9 +3,9 @@ services:
     name: cricket-trump-cards
     runtime: python
     plan: free
-    buildCommand: ""
+    buildCommand: pip install -r requirements.txt
     startCommand: python server.py
     healthCheckPath: /healthz
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.7
+      - key: PYTHONUNBUFFERED
+        value: "1"

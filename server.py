@@ -514,6 +514,27 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_HEAD(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path in ("/healthz", "/api/info", "/api/cards"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            return
+        if path in ("", "/"):
+            path = "/index.html"
+        full_path = (PUBLIC_DIR / path.lstrip("/")).resolve()
+        if str(full_path).startswith(str(PUBLIC_DIR.resolve())) and full_path.is_file():
+            ctype, _ = mimetypes.guess_type(str(full_path))
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "application/octet-stream")
+            self.send_header("Content-Length", str(full_path.stat().st_size))
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
@@ -819,14 +840,15 @@ def main() -> int:
         "publicUrl": public_url or None,
     }
 
-    print("=" * 56)
-    print("  CRICKET TRUMP CARDS - Local Wi-Fi Multiplayer Server")
-    print("=" * 56)
-    print(f"  This PC:        {SERVER_INFO['localUrl']}")
-    print(f"  Friends Wi-Fi:  {SERVER_INFO['joinUrl']}")
-    print("-" * 56)
-    print("  Keep this window open while playing. Press Ctrl+C to stop.")
-    print("=" * 56)
+    print("=" * 56, flush=True)
+    print("  CRICKET TRUMP CARDS - Multiplayer Server", flush=True)
+    print("=" * 56, flush=True)
+    print(f"  Listening on:   0.0.0.0:{port}", flush=True)
+    print(f"  This PC:        {SERVER_INFO['localUrl']}", flush=True)
+    print(f"  Friends Wi-Fi:  {SERVER_INFO['joinUrl']}", flush=True)
+    print("-" * 56, flush=True)
+    print("  Keep this window open while playing. Press Ctrl+C to stop.", flush=True)
+    print("=" * 56, flush=True)
 
     try:
         httpd.serve_forever()
